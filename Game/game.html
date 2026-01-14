@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Battleship Game</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="gameSystem.js"></script>
+</head>
+<body>
+
+    <!-- Fullscreen container for Three.js -->
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        <button id="backButton">Back to Menu</button>
+        <button id="resetViewButton" class="hidden-button">Reset View</button>
+        <div id="tactical-interface" class="ui-panel">
+            <div class="panel-header">TACTICAL MAP
+                <button id="eliminateButton" disabled title="Clear All Boats">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                </button>
+            </div>
+            <div id="grid-board" class="grid-board"></div>
+            <div class="panel-controls">
+                <span id="coord-display">Sector: A1</span>
+                <button id="nextButton" disabled>NEXT</button>        
+                <button id="fireButton" class="hidden-button">FIRE</button>
+                <button id="confirmButton">CONFIRM</button>
+            </div>
+        </div>
+        <div id="turn-overlay" class="overlay hidden">
+            <div class="overlay-content">
+                <h2 id="turn-message">PLAYER 2 READY?</h2>
+                <p>Pass the device to the next player.</p>
+                <button id="ready-button">START TURN</button>
+            </div>
+        </div>
+        <div id="gameover-overlay" class="overlay hidden">
+            <div class="overlay-content gameover-content">
+                <h2 id="gameover-title">GAME OVER</h2>
+                <div class="winner-display">
+                    <h1 id="winner-name">PLAYER 1 WINS!</h1>
+                </div>
+                <div class="gameover-controls">
+                    <button id="restart-button">PLAY AGAIN</button>
+                    <button id="menu-button">BACK TO MENU</button>
+                </div>
+            </div>
+        </div>
+        <div id="sunk-notification" class="sunk-alert hidden">
+            <div class="sunk-content">
+                <div class="scanline"></div>
+                <span class="alert-prefix">CRITICAL:</span>
+                <span id="sunk-boat-name">BATTLESHIP</span>
+                <span class="alert-suffix">SUNK</span>
+            </div>
+        </div>
+        <div id="success-notification" class="success-alert hidden">
+            <div class="success-content">
+                <div class="glitch-line"></div>
+                <span class="alert-prefix">CONFIRMED:</span>
+                <span id="success-boat-name">CARRIER</span>
+                <span class="alert-suffix">SUNK</span>
+            </div>
+        </div>
+    </div>
+    
+</body>
+</html>

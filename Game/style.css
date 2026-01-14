@@ -1,0 +1,495 @@
+/* ---------------------------------------------
+   Reset HTML & Body
+--------------------------------------------- */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden; /* remove scrollbars */
+}
+
+/* ---------------------------------------------
+   Game container fills viewport
+--------------------------------------------- */
+#gameContainer {
+    width: 100%;
+    height: 100%;
+    position: relative; /* for back button overlay */
+}
+
+/* ---------------------------------------------
+   Three.js canvas fills container
+--------------------------------------------- */
+#gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: absolute; /* avoids affecting container layout */
+    top: 0;
+    left: 0;
+}
+
+/* ---------------------------------------------
+   Back button overlay
+--------------------------------------------- */
+#backButton {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 150; /* always on top */
+    padding: 10px 20px;
+    font-size: 1em;
+    background-color: #2e8b57;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#backButton:hover {
+    background-color: #3cb371;
+}
+
+#resetViewButton {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 150; /* always on top */
+    padding: 10px 20px;
+    font-size: 1em;
+    background-color: #2e8b57;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#resetViewButton:hover {
+    background-color: #3cb371;
+} 
+
+
+
+/* Container for the UI */
+.ui-panel {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 240px;
+    background: rgba(0, 20, 40, 0.85); /* Dark navy transparent */
+    border: 2px solid #00f2ff;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: 'Courier New', Courier, monospace;
+    color: #00f2ff;
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+    z-index: 150; /* Ensures it stays above the canvas */
+    user-select: none; /* Prevents text highlighting */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between; /* Pushes title left and button right */
+    align-items: center;            /* Centers them vertically */
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+    padding-left: 5px;
+}
+
+/* 10x10 Grid Layout */
+.grid-board {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    grid-template-rows: repeat(11, 1fr);
+    gap: 1px;
+    background-color: #004466;
+    border: 1px solid #00f2ff;
+    aspect-ratio: 1 / 1;
+}
+
+/* Style for the labels */
+.grid-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-family: monospace;
+    color: #00ffcc; /* Sci-fi theme color */
+    background-color: rgba(0, 0, 0, 0.5);
+    user-select: none;
+    font-size: 0.8rem;
+}
+
+.cell {
+    background-color: #001a2c;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-drag: none; /* Specifically prevents the 'prohibited' ghost image */
+}
+
+.cell:hover {
+    background-color: #00f2ff;
+}
+
+.cell.selected:hover {
+    background-color: #00f2ff;
+}
+
+.cell.selected {
+    background-color: #00a2ff7e; 
+}
+
+.cell.confirmed {
+    background-color: #00ff087e;
+}
+
+.cell.eraseBoat {
+    background-color: #ff4444;
+}
+
+/* Indicators for hits/misses or ship placement */
+.cell.hit { background-color: #ff4d4d; }
+.cell.miss { background-color: #ffffff88; }
+
+.panel-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    font-size: 0.7rem;
+}
+
+.hidden-button {
+    display: none;
+}
+
+#eliminateButton {
+    background: rgba(255, 68, 68, 0.2);
+    border: 1px solid #ff4444;
+    color: #ff4444;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: bold;
+    width: 24px;
+    height: 24px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    border-radius: 2px;
+}
+#eliminateButton:disabled {
+    border: 1px solid #ff444463; /* Dimmed border color */
+    color: #ff444463;
+    background: #000d16;
+    box-shadow: none;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+#eliminateButton:not(:disabled):hover {
+    background: #ff4444;
+    color: white;
+    box-shadow: 0 0 10px rgba(255, 68, 68, 0.5);
+}
+
+/* Base style for all game buttons */
+#confirmButton, #nextButton, #fireButton, #backButton, #resetViewButton {
+    /* Define a clear neon border */
+    border: 1px solid #00f2ff; 
+    background: #001a2c; /* Deep navy background */
+    color: #00f2ff;
+    
+    padding: 8px 16px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-radius: 4px; /* Slight roundness looks more modern */
+    cursor: pointer;
+    
+    /* This creates a soft glow around the border itself */
+    box-shadow: 0 0 8px rgba(0, 242, 255, 0.2); 
+    
+    transition: all 0.2s ease-in-out;
+    outline: none;
+}
+
+/* Hover state: Border gets brighter and fills slightly */
+#confirmButton:not(:disabled):hover, 
+#nextButton:not(:disabled):hover, 
+#fireButton:not(:disabled):hover {
+    background: rgba(0, 242, 255, 0.1); /* Subtle fill */
+    border-color: #ffffff; /* Border turns white */
+    box-shadow: 0 0 12px rgba(0, 242, 255, 0.6);
+    color: #ffffff;
+}
+
+/* Disabled state: Border dims and loses glow */
+#confirmButton:disabled, 
+#nextButton:disabled, 
+#fireButton:disabled {
+    border: 1px solid #004455; /* Dimmed border color */
+    color: #004455;
+    background: #000d16;
+    box-shadow: none;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.pulse-active {
+    animation: tacticalPulse 1.5s infinite;
+}
+
+@keyframes tacticalPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.7);
+        background-color: #00f2ff;
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(0, 242, 255, 0);
+        background-color: #00b8c2;
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(0, 242, 255, 0);
+        background-color: #00f2ff;
+    }
+}
+
+
+#coord-display {
+    margin-left: 5px;
+    margin-right: 0px; /* This "magic" margin pushes this element to the far right */
+    text-align: left;
+    min-width: 80px;
+    
+}
+
+.success-alert, .sunk-alert {
+    position: fixed;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2000;
+    pointer-events: none;
+    
+    /* SETTING THE SAME BOX DIMENSIONS */
+    min-width: 500px; /* Forces both to be at least this wide */
+    padding: 30px 40px;
+    box-sizing: border-box; /* Includes border/padding in width calculation */
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    backdrop-filter: blur(10px);
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.success-content, .sunk-content {
+    font-size: 1.8rem;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-align: center;
+    width: 100%;
+}
+
+/* ---------------------------------------------
+           Enemy Boat Sunk Animation
+--------------------------------------------- */
+
+/* Success Notification Styling - Matched to Critical Size */
+.success-alert {
+    top: 25%;
+    background: rgba(0, 10, 5, 0.95); 
+    border: 2px solid #00ff88;
+    border-left: 10px solid #00ff88; /* Alert Bar */
+    color: #00ff88;
+    text-shadow: 0 0 10px #00ff88, 2px 2px 2px #000000;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(0, 255, 136, 0.2);
+}
+
+/* Green Pulsing Animation - Matches the 'alertPulse' logic */
+.animate-success {
+    animation:successPulse 0.5s infinite;
+}
+
+@keyframes successPulse {
+    0% { border-color: #00ff88; box-shadow: 0 0 20px rgba(0, 255, 136, 0.4); }
+    50% { border-color: #ffffff; box-shadow: 0 0 30px rgba(0, 255, 136, 0.6); }
+    100% { border-color: #00ff88; box-shadow: 0 0 20px rgba(0, 255, 136, 0.4); }
+}
+
+/* ---------------------------------------------
+           Own Boat Sunk Animation
+--------------------------------------------- */
+/* Sunk Notification Animation */
+/* Own Boat Sunk Animation - High Contrast Red */
+.sunk-alert {
+    top: 25%; /* Match the top position exactly */
+    background: rgba(20, 0, 0, 0.95); 
+    border: 2px solid #ff4d4d;
+    border-left: 10px solid #ff4d4d; /* Alert Bar */
+    color: #ff4d4d;
+    text-shadow: 0 0 10px #ff0000, 2px 2px 2px #000000;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(255, 0, 0, 0.2);
+}
+
+/* Red Pulsing Animation */
+.animate-sunk {
+    animation: alertPulse 0.5s infinite;
+}
+
+@keyframes alertPulse {
+    0% { border-color: #ff4d4d; box-shadow: 0 0 20px rgba(255, 0, 0, 0.4); }
+    50% { border-color: #ffffff; box-shadow: 0 0 30px rgba(255, 0, 0, 0.6); }
+    100% { border-color: #ff4d4d; box-shadow: 0 0 20px rgba(255, 0, 0, 0.4); }
+}
+
+/* Subtle scanline for the alert box */
+.scanline {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 2px;
+    background: rgba(255, 255, 255, 0.2);
+    opacity: 0.5;
+    animation: scan 0.5s linear infinite;
+}
+
+@keyframes scan {
+    0% { top: 0%; }
+    100% { top: 100%; }
+}
+
+/* ---------------------------------------------
+        Tactical Turn Transition Overlay
+--------------------------------------------- */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000d16; /* Matches your tactical navy palette */
+    z-index: 150; /* Ensures it covers Three.js and UI panels */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #00f2ff; 
+    font-family: 'Courier New', Courier, monospace;
+    text-align: center;
+    
+    /* Subtle scanline effect for a retro-tech look */
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 4px, 3px 100%;
+}
+
+.overlay-content {
+    background: rgba(0, 20, 40, 0.95); /* Matches your .ui-panel */
+    border: 2px solid #00f2ff;
+    padding: 50px;
+    border-radius: 8px;
+    box-shadow: 0 0 30px rgba(0, 242, 255, 0.3);
+    max-width: 450px;
+}
+
+.overlay-content h2 {
+    letter-spacing: 5px;
+    margin-bottom: 15px;
+    font-size: 1.6rem;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(0, 242, 255, 0.6);
+}
+
+.overlay-content p {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+/* Matches your existing button styles (#confirmButton, etc.) */
+#ready-button {
+    border: 1px solid #00f2ff; 
+    background: #001a2c;
+    color: #00f2ff;
+    padding: 12px 30px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(0, 242, 255, 0.2); 
+    transition: all 0.2s ease-in-out;
+}
+
+#ready-button:hover {
+    background: rgba(0, 242, 255, 0.15);
+    border-color: #ffffff;
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.6);
+    color: #ffffff;
+}
+
+/* Visibility Utility */
+.hidden {
+    display: none !important;
+}
+
+
+/* ---------------------------------------------
+                GAME OVER SCREEN
+--------------------------------------------- */
+.gameover-content {
+    border: 3px solid #00f2ff;
+    background: rgba(0, 10, 20, 0.98);
+    box-shadow: 0 0 50px rgba(0, 242, 255, 0.4);
+    animation: terminalOpen 0.4s ease-out;
+}
+
+.winner-display {
+    margin: 25px 0;
+    padding: 20px;
+    background: rgba(0, 242, 255, 0.05);
+    border-top: 1px solid rgba(0, 242, 255, 0.3);
+    border-bottom: 1px solid rgba(0, 242, 255, 0.3);
+}
+
+#winner-name {
+    font-size: 2rem;
+    color: #ffffff;
+    text-shadow: 0 0 15px #00f2ff;
+    margin: 10px 0;
+}
+
+.gameover-controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+#restart-button, #menu-button {
+    border: 1px solid #00f2ff;
+    background: #00f2ff;
+    color: #000d16;
+    padding: 12px 25px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#restart-button:hover, #menu-button:hover {
+    background: #ffffff;
+    box-shadow: 0 0 20px #ffffff;
+}
+
+@keyframes terminalOpen {
+    from { transform: scaleY(0); opacity: 0; }
+    to { transform: scaleY(1); opacity: 1; }
+}
